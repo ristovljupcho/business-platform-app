@@ -137,7 +137,9 @@ against the live API; browser MSW cannot intercept Server Component requests.
 
 ## Sync after API changes
 
-From this directory, with the sibling `business-api` checkout available:
+The generator expects `business-platform-api` next to the `business-platform`
+repository. If the API is checked out elsewhere, set `BUSINESS_API_DIR` to its
+repository root. Run these commands from `business-app`:
 
 ```powershell
 npm run sync:api
@@ -145,7 +147,7 @@ npm run check:api
 ```
 
 The generator reads Java records, enums, and Bean Validation annotations, plus
-`business-api/src/main/resources/db/changelog/mock/populate_mock_data.xml`. It resolves
+`src/main/resources/db/changelog/mock/populate_mock_data.xml`. It resolves
 fixture foreign keys locally and nests order items into order responses.
 Generated files are committed so the frontend can run independently.
 

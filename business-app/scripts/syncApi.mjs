@@ -5,7 +5,11 @@ import { XMLParser } from "fast-xml-parser";
 import { format } from "prettier";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const api = path.resolve(root, "../business-api/src/main");
+const api = path.resolve(
+  root,
+  process.env.BUSINESS_API_DIR || "../../business-platform-api",
+  "src/main",
+);
 const java = path.join(api, "java/com/businessplatform/api");
 const check = process.argv.includes("--check");
 const enums = new Map();
