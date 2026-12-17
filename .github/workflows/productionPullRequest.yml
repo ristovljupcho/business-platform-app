@@ -1,0 +1,15 @@
+name: Production pull request
+
+on:
+  pull_request:
+    branches: [production]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "GitHub will verify the source of this production pull request."
