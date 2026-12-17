@@ -1,0 +1,64 @@
+name: Production source policy
+
+on:
+  pull_request_target:
+    branches: [production]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  pull-requests: read
+  statuses: write
+
+concurrency:
+  group: production-source-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verifySource:
+    name: Verify production PR source
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Report the source policy on the test merge commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY_ID: ${{ github.repository_id }}
+        run: |
+          pullRequestPath="repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST_NUMBER"
+
+          for attempt in {1..10}; do
+            pullRequest=$(gh api "$pullRequestPath")
+            mergeCommit=$(jq -r 'select(.mergeable == true) | .merge_commit_sha // empty' <<< "$pullRequest")
+
+            if [[ -n "$mergeCommit" ]]; then
+              break
+            fi
+
+            sleep 3
+          done
+
+          if [[ -z "$mergeCommit" ]]; then
+            echo "::error::GitHub has not created a test merge commit."
+            exit 1
+          fi
+
+          state=failure
+          description="Only this repository's main branch can merge into production."
+          if jq -e --arg repositoryId "$REPOSITORY_ID" '
+            .state == "open" and .base.ref == "production" and
+            .head.ref == "main" and (.head.repo.id | tostring) == $repositoryId
+          ' <<< "$pullRequest" > /dev/null; then
+            state=success
+            description="The source is this repository's main branch."
+          fi
+
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$mergeCommit" \
+            -f context=production-source \
+            -f state="$state" \
+            -f description="$description" > /dev/null
+
+          if [[ "$state" != success ]]; then
+            echo "::error::$description"
+            exit 1
+          fi
