@@ -1,0 +1,25 @@
+name: Production pull request
+
+on:
+  pull_request:
+    branches: [production]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions: {}
+
+jobs:
+  verifyBranch:
+    name: production-pr-branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Verify the branch and repository
+        env:
+          SOURCE_BRANCH: ${{ github.event.pull_request.head.ref }}
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.id }}
+          TARGET_REPOSITORY: ${{ github.repository_id }}
+        run: |
+          if [[ "$SOURCE_BRANCH" != main || -z "$TARGET_REPOSITORY" || "$SOURCE_REPOSITORY" != "$TARGET_REPOSITORY" ]]; then
+            echo "::error::Only this repository's main branch can merge into production."
+            exit 1
+          fi

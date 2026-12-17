@@ -1,0 +1,62 @@
+name: Production source policy
+
+on:
+  workflow_run:
+    workflows: [Production pull request]
+    types: [completed]
+
+permissions:
+  pull-requests: read
+  checks: write
+
+concurrency:
+  group: production-source-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: true
+
+jobs:
+  verifySource:
+    name: Verify production PR source
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Report the source policy on the verified PR head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_REPOSITORY_ID: ${{ github.event.workflow_run.head_repository.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          REPOSITORY_ID: ${{ github.repository_id }}
+        run: |
+          if [[ "$RUN_EVENT" != pull_request || "$HEAD_BRANCH" != main || "$HEAD_REPOSITORY_ID" != "$REPOSITORY_ID" ]]; then
+            echo "::error::Only this repository's main branch can merge into production."
+            exit 1
+          fi
+
+          pullRequestNumber=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open -f base=production -f "head=${GITHUB_REPOSITORY_OWNER}:main" \
+            --jq '.[0].number // empty')
+          if [[ -z "$pullRequestNumber" ]]; then
+            echo "No open main-to-production pull request."
+            exit 0
+          fi
+
+          pullRequestPath="repos/$GITHUB_REPOSITORY/pulls/$pullRequestNumber"
+
+          pullRequest=$(gh api "$pullRequestPath")
+
+          if ! jq -e --arg repositoryId "$REPOSITORY_ID" --arg headSha "$HEAD_SHA" '
+            .state == "open" and .base.ref == "production" and .head.ref == "main" and
+            (.head.repo.id | tostring) == $repositoryId and .head.sha == $headSha
+          ' <<< "$pullRequest" > /dev/null; then
+            echo "::error::The production pull request no longer matches this run."
+            exit 1
+          fi
+
+          gh api --method POST "repos/$GITHUB_REPOSITORY/check-runs" \
+            -f name=production-source \
+            -f head_sha="$HEAD_SHA" \
+            -f status=completed \
+            -f conclusion=success \
+            -f 'output[title]=Production source verified' \
+            -f "output[summary]=The source is this repository's main branch." > /dev/null
