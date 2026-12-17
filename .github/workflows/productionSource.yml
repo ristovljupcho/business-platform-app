@@ -7,7 +7,7 @@ on:
 
 permissions:
   pull-requests: read
-  statuses: write
+  checks: write
 
 concurrency:
   group: production-source-${{ github.event.workflow_run.head_sha }}
@@ -67,7 +67,10 @@ jobs:
             exit 1
           fi
 
-          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$mergeCommit" \
-            -f context=production-source \
-            -f state=success \
-            -f description="The source is this repository's main branch." > /dev/null
+          gh api --method POST "repos/$GITHUB_REPOSITORY/check-runs" \
+            -f name=production-source \
+            -f head_sha="$mergeCommit" \
+            -f status=completed \
+            -f conclusion=success \
+            -f 'output[title]=Production source verified' \
+            -f "output[summary]=The source is this repository's main branch." > /dev/null
