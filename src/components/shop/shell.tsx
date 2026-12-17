@@ -11,7 +11,6 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
-  SheetDescription,
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
@@ -57,15 +56,24 @@ export function ShopShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <StorefrontShell>{children}</StorefrontShell>;
+  return (
+    <StorefrontShell showPaymentNote={pathname !== "/checkout"}>
+      {children}
+    </StorefrontShell>
+  );
 }
 
-function StorefrontShell({ children }: { children: React.ReactNode }) {
+function StorefrontShell({
+  children,
+  showPaymentNote,
+}: {
+  children: React.ReactNode;
+  showPaymentNote: boolean;
+}) {
   const { t, number } = useI18n();
   const { items } = useCart();
   const count = items.reduce((total, item) => total + item.quantity, 0);
 
-  const [open, setOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const links = [
     { href: "/#collection", label: "Shop" },
@@ -80,27 +88,31 @@ function StorefrontShell({ children }: { children: React.ReactNode }) {
         {t("Skip to content")}
       </a>
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur-md">
-        <div className="site-container flex min-h-24 items-center justify-between gap-2 sm:gap-4">
+        <div className="site-container flex min-h-20 items-center justify-between gap-2 sm:gap-4">
           <Link
             href="/"
             aria-label={t("Fieldwork home")}
-            className="flex items-center gap-2 text-xl font-medium tracking-tight sm:text-2xl"
+            className="text-xl font-semibold tracking-tight sm:text-2xl"
           >
             Fieldwork
           </Link>
           <nav
             aria-label={t("Main navigation")}
-            className="hidden items-center gap-6 text-sm md:flex"
+            className="hidden items-center gap-8 font-medium md:flex"
           >
             {links.map((link) => (
-              <Link key={link.href} href={link.href} className="nav-link">
+              <Link
+                key={link.href}
+                href={link.href}
+                className="nav-link site-nav-link py-1"
+              >
                 {t(link.label)}
               </Link>
             ))}
           </nav>
           <div className="flex items-center gap-1 sm:gap-2">
             <LanguageSelector />
-            <Sheet open={open} onOpenChange={setOpen}>
+            <Sheet>
               <SheetTrigger asChild>
                 <Button
                   type="button"
@@ -112,20 +124,20 @@ function StorefrontShell({ children }: { children: React.ReactNode }) {
                   <Menu aria-hidden="true" />
                 </Button>
               </SheetTrigger>
-              <SheetContent>
+              <SheetContent aria-describedby={undefined}>
                 <SheetHeader>
-                  <SheetTitle>Fieldwork</SheetTitle>
-                  <SheetDescription>
-                    {t("Handmade bracelets and jewellery.")}
-                  </SheetDescription>
+                  <SheetTitle>{t("Navigation")}</SheetTitle>
                 </SheetHeader>
                 <nav
                   aria-label={t("Mobile navigation")}
-                  className="flex flex-col gap-4 px-4"
+                  className="flex flex-col gap-1 px-4"
                 >
                   {links.map((link) => (
                     <SheetClose asChild key={link.href}>
-                      <Link href={link.href} className="nav-link py-2">
+                      <Link
+                        href={link.href}
+                        className="nav-link w-fit py-2 text-base"
+                      >
                         {t(link.label)}
                       </Link>
                     </SheetClose>
@@ -138,7 +150,7 @@ function StorefrontShell({ children }: { children: React.ReactNode }) {
               <SheetTrigger asChild>
                 <Button
                   type="button"
-                  variant="secondary"
+                  variant="outline"
                   aria-label={t("Your bag")}
                 >
                   <ShoppingBag aria-hidden="true" />
@@ -176,53 +188,19 @@ function StorefrontShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <footer className="mt-12 border-t bg-secondary/50 text-foreground">
-        <div className="site-container flex flex-col gap-8 py-10">
-          <div className="grid gap-8 border-b border-border pb-8 sm:grid-cols-[2fr_1fr_1fr]">
-            <div className="flex flex-col items-start gap-3">
-              <p className="section-label text-primary">
-                {t("Handmade, with care")}
-              </p>
-              <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-                {t("Small treasures, made to mean something.")}
-                <br />
-                {t("Bracelets and jewellery in earthy tones.")}
-              </p>
-            </div>
-            <nav
-              aria-label={t("Footer shopping")}
-              className="flex flex-col items-start gap-3 text-sm"
-            >
-              <p className="section-label text-muted-foreground">
-                {t("Explore")}
-              </p>
-              <Link className="hover:underline" href="/#collection">
-                {t("The collection")}
-              </Link>
-              <Link className="hover:underline" href="/#our-way">
-                {t("Our story")}
-              </Link>
-              <Link className="hover:underline" href="/cart">
-                {t("Your bag")}
-              </Link>
-            </nav>
-            <div className="flex flex-col items-start gap-3 text-sm">
-              <p className="section-label text-muted-foreground">
-                {t("Good to know")}
-              </p>
-              <p>{t("Pay on delivery")}</p>
-            </div>
-          </div>
+        <div className="site-container flex flex-wrap items-baseline justify-between gap-4 py-7">
           <Link
             href="/"
             aria-label={t("Fieldwork home")}
-            className="footer-wordmark"
+            className="text-xl font-semibold tracking-tight"
           >
             Fieldwork
           </Link>
-          <div className="flex flex-wrap justify-between gap-4 text-xs text-muted-foreground">
-            <p>{t("Simple. Personal. Handmade.")}</p>
-            <p>{t("Bracelets / Necklaces / Earrings")}</p>
-          </div>
+          {showPaymentNote && (
+            <p className="text-sm text-muted-foreground">
+              {t("Pay on delivery")}
+            </p>
+          )}
         </div>
       </footer>
     </div>

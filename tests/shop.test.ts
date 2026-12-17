@@ -113,6 +113,17 @@ test("ReUI query evaluation honors nested groups, negative operators, and negati
   assert.equal(matchesFilters(createFilterQuery(), {}), true);
 });
 
+test("a price limit excludes products without a price", () => {
+  const rule = createFilterRule({
+    id: "price-limit",
+    path: ["price"],
+    operator: "less_than",
+    value: 100,
+  });
+  assert.equal(matchesFilters(rule, { price: null }), false);
+  assert.equal(matchesFilters(rule, { price: 0 }), true);
+});
+
 test("draft products and inactive variants are excluded from purchase options", () => {
   const product = seedData.products[0];
   assert.equal(

@@ -13,17 +13,10 @@ import { CreateShopOrderRequestSchema } from "@/lib/api/schemas";
 import type { ShopOrderResponse } from "@/lib/api/types";
 
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Alert, AlertTitle, AlertDescription } from "@/components/reui/alert";
 import { BagSummary, useBag } from "./bag";
 import { DetailSkeleton, EmptyState, ErrorState } from "./common";
 
@@ -143,15 +136,10 @@ export function Checkout() {
       <div className="site-container mx-auto max-w-2xl py-16">
         <Card>
           <CardHeader>
-            <p className="flex items-center gap-2 text-sm font-medium">
+            <h1 className="flex items-center gap-2 text-2xl font-medium tracking-tight">
               <Check className="size-5 text-primary" aria-hidden="true" />
               {t("Order received")}
-            </p>
-            <CardTitle>{t("You found your everyday.")}</CardTitle>
-            <CardDescription>
-              {t("Thanks,")} {receipt.recipientName}
-              {t(". Your order is placed.")}
-            </CardDescription>
+            </h1>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             <p className="break-all text-xs text-muted-foreground">
@@ -175,14 +163,6 @@ export function Checkout() {
               {t("Deliver to")} {receipt.addressLine1}, {receipt.city},{" "}
               {receipt.postalCode}, {receipt.country}.
             </p>
-            <Alert variant="success">
-              <AlertTitle>{t("Pay when it arrives")}</AlertTitle>
-              <AlertDescription>
-                {t(
-                  "Your payment method is cash on delivery. No online payment was taken.",
-                )}
-              </AlertDescription>
-            </Alert>
             <Button asChild>
               <Link href="/#collection">{t("Back to the collection")}</Link>
             </Button>
@@ -196,21 +176,13 @@ export function Checkout() {
         <ArrowLeft className="size-4" aria-hidden="true" />
         {t("Back to your bag")}
       </Link>
-      <div className="flex flex-col gap-3 border-b pb-6">
-        <p className="section-label text-primary">
-          {t("02 / Delivery & payment")}
-        </p>
-        <h1 className="page-heading">{t("Make it yours.")}</h1>
-      </div>
+      <h1 className="page-heading border-b pb-6">{t("Checkout")}</h1>
       {catalog.isPending ? (
         <DetailSkeleton />
       ) : catalog.error ? (
         <ErrorState error={catalog.error} retry={() => catalog.refetch()} />
       ) : lines.length === 0 ? (
-        <EmptyState
-          title={t("Your bag is empty")}
-          description={t("Find a favorite before heading to checkout.")}
-        />
+        <EmptyState title={t("Your bag is empty")} />
       ) : invalid ? (
         <EmptyState
           title={t("Your bag needs updating")}
@@ -225,9 +197,6 @@ export function Checkout() {
           <Card>
             <CardHeader>
               <CardTitle>{t("Delivery details")}</CardTitle>
-              <CardDescription>
-                {t("Tell us where your new favorites are going.")}
-              </CardDescription>
               {clerkEnabled && ready && !signedIn && (
                 <Link
                   className="text-sm text-primary underline"
@@ -285,14 +254,7 @@ export function Checkout() {
                     <Label htmlFor="notes">
                       {t("Delivery notes (optional)")}
                     </Label>
-                    <Textarea
-                      id="notes"
-                      name="notes"
-                      maxLength={2000}
-                      placeholder={t(
-                        "Anything that will help your delivery find you.",
-                      )}
-                    />
+                    <Textarea id="notes" name="notes" maxLength={2000} />
                   </div>
                 </fieldset>
                 <div className="flex items-center gap-3 border-y py-4">
@@ -300,14 +262,7 @@ export function Checkout() {
                     className="size-5 text-primary"
                     aria-hidden="true"
                   />
-                  <div className="flex flex-col gap-0.5">
-                    <p className="text-sm font-medium">
-                      {t("Cash on delivery")}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {t("Pay the confirmed total when your order arrives.")}
-                    </p>
-                  </div>
+                  <p className="text-sm font-medium">{t("Cash on delivery")}</p>
                 </div>
                 {mutation.error && (
                   <ErrorState
@@ -327,9 +282,6 @@ export function Checkout() {
                     ? t("Placing your order…")
                     : t("Place order")}
                 </Button>
-                <p className="text-xs text-muted-foreground">
-                  {t("Your order will be confirmed before completion.")}
-                </p>
               </form>
             </CardContent>
           </Card>

@@ -124,10 +124,10 @@ export function matchesFilters(
       matches = !text.includes(expected);
       break;
     case "greater_than":
-      matches = Number(actual) > Number(query.value);
+      matches = actual != null && Number(actual) > Number(query.value);
       break;
     case "less_than":
-      matches = Number(actual) < Number(query.value);
+      matches = actual != null && Number(actual) < Number(query.value);
       break;
     default:
       matches = false;

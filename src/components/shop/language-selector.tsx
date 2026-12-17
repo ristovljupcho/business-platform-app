@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -17,10 +18,11 @@ export function LanguageSelector() {
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <button
+        <Button
           ref={triggerRef}
           type="button"
-          className="flex size-8 shrink-0 items-center justify-center border-0 bg-transparent p-0"
+          variant="ghost"
+          size="icon"
           aria-label={t("Change language")}
           title={t("Change language")}
         >
@@ -31,7 +33,7 @@ export function LanguageSelector() {
             alt=""
             aria-hidden="true"
           />
-        </button>
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"

@@ -106,13 +106,15 @@ export function Bag({ compact = false }: { compact?: boolean }) {
     >
       {!compact && (
         <>
-          <Link
-            href="/#collection"
-            className="nav-link flex w-fit items-center gap-2"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            {t("Keep exploring")}
-          </Link>
+          {lines.length > 0 && (
+            <Link
+              href="/#collection"
+              className="nav-link flex w-fit items-center gap-2"
+            >
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              {t("Keep exploring")}
+            </Link>
+          )}
           <div className="flex flex-col gap-3 border-b pb-6">
             <h1 className="page-heading">{t("Your bag")}</h1>
           </div>
@@ -179,6 +181,7 @@ export function Bag({ compact = false }: { compact?: boolean }) {
                             images={catalog.data!.images}
                             variantId={variantId}
                             className="aspect-[4/5]"
+                            sizes="(max-width: 639px) 80px, 112px"
                           />
                         </Link>
                       )}

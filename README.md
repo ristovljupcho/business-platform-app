@@ -35,14 +35,14 @@ keys so sample variant IDs cannot become real purchases.
 
 ## Fieldwork frontend
 
-The handmade jewellery storefront uses ivory, sand, olive, and clay tones, quiet
-serif headings, a light hero, and a simple four-column collection. The shared
+The handmade jewellery storefront uses ivory, sand, olive, and clay tones,
+Josefin Sans with a Cyrillic fallback, and grid and list views. The shared
 shell, product detail, bag, and checkout support light and dark themes.
 ReUI and shadcn components use the installed `radix-nova` style and Lucide icons.
 
 | Route                | Workflow                                                                                             |
 | -------------------- | ---------------------------------------------------------------------------------------------------- |
-| `/`                  | Active products, category navigation, ReUI filters, and price sorting                                |
+| `/`                  | Active products, category and name search, ReUI filters, price sorting, and grid and list views      |
 | `/products/[slug]`   | Images, size/color options, stock, quantity, and add to bag                                          |
 | `/cart`              | Persistent variant quantities, removal, availability checks, and subtotal                            |
 | `/checkout`          | DTO-validated delivery form, cash-on-delivery submission, and server-confirmed receipt               |
@@ -90,9 +90,9 @@ component previews. Installed examples were read and adapted as reference code.
   [Sonner](https://ui.shadcn.com/docs/components/sonner), and
   [Tooltip](https://ui.shadcn.com/docs/components/tooltip).
 
-Registry-owned code under `components/ui`, `components/reui`, and
-`components/examples` remains unchanged and is excluded from application ESLint
-and formatting. It is included in TypeScript and build checks. This avoids
+Registry code under `components/ui`, `components/reui`, and
+`components/examples` is excluded from application ESLint and formatting.
+It is included in TypeScript and build checks. This avoids
 rewriting ReUI internals to satisfy React Compiler lint rules when this app does
 not enable React Compiler. Custom code under `components/shop` is fully linted.
 

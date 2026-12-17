@@ -4,12 +4,11 @@ import { useI18n } from "@/lib/i18n/provider";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ShoppingBag, Banknote } from "lucide-react";
+import { ArrowLeft, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { useCatalog } from "@/lib/shop/queries";
-import { availableVariants, productPhoto } from "@/lib/shop/model";
+import { availableVariants } from "@/lib/shop/model";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/reui/badge";
 import { useCart } from "./cart-provider";
 import {
@@ -106,63 +105,57 @@ function ProductDetails({
   }
   return (
     <div className="grid min-w-0 items-start gap-8 md:grid-cols-[1.15fr_1fr] lg:gap-16">
-      <div className="flex flex-col gap-3">
-        <Card>
-          <CardContent>
-            <ProductPhoto
-              product={product}
-              images={images}
-              variantId={selected}
-              className="aspect-[4/5]"
-              priority
-            />
-          </CardContent>
-        </Card>
-        {productPhoto(product, images, selected).sample && (
-          <p className="text-xs text-muted-foreground">
-            {t(
-              "AI-generated sample imagery. Colours and details are described in the selected option.",
-            )}
-          </p>
-        )}
-      </div>
-      <div className="flex min-w-0 flex-col items-start gap-6 py-4 md:sticky md:top-28">
+      <figure className="flex min-w-0 flex-col gap-2">
+        <ProductPhoto
+          product={product}
+          images={images}
+          variantId={selected}
+          className="aspect-square rounded-xl"
+          sizes="(max-width: 767px) calc(100vw - 2.5rem), (max-width: 1360px) 50vw, 650px"
+          detail
+        />
+      </figure>
+      <div className="flex min-w-0 flex-col items-start gap-6 md:sticky md:top-24">
         <div className="flex w-full flex-col gap-3 border-b pb-6">
-          <p className="section-label text-primary">
-            {t(category ?? "Handmade jewellery")}
-          </p>
+          {category && <p className="text-sm text-primary">{t(category)}</p>}
           <h1 className="page-heading">{t(product.name)}</h1>
           <p className="text-2xl font-semibold tracking-tight tabular-nums">
             {variant ? money(variant.price) : t("Coming soon")}
           </p>
         </div>
-        <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
-          {t(product.description || "A little treasure for your everyday.")}
-        </p>
-        <fieldset className="flex w-full flex-col gap-3">
-          <legend className="mb-3 text-sm font-medium">
-            {t("Choose your option")}
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {variants.map((variantOption) => (
-              <Button
-                key={variantOption.id}
-                type="button"
-                variant={selected === variantOption.id ? "default" : "outline"}
-                aria-pressed={selected === variantOption.id}
-                disabled={variantOption.stockQuantity === 0}
-                onClick={() => {
-                  setSelected(variantOption.id);
-                  setQuantity(1);
-                }}
-              >
-                {option([variantOption.size, variantOption.color]) ||
-                  t("Standard")}
-                {variantOption.stockQuantity === 0 ? t(" — sold out") : ""}
-              </Button>
-            ))}
-          </div>
-        </fieldset>
+        {product.description && (
+          <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+            {t(product.description)}
+          </p>
+        )}
+        {variants.length > 0 && (
+          <fieldset className="flex w-full flex-col gap-3">
+            <legend className="mb-3 text-sm font-medium">
+              {t("Choose your option")}
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {variants.map((variantOption) => (
+                <Button
+                  key={variantOption.id}
+                  type="button"
+                  variant={
+                    selected === variantOption.id ? "secondary" : "outline"
+                  }
+                  aria-pressed={selected === variantOption.id}
+                  disabled={variantOption.stockQuantity === 0}
+                  onClick={() => {
+                    setSelected(variantOption.id);
+                    setQuantity(1);
+                  }}
+                >
+                  {option([variantOption.size, variantOption.color]) ||
+                    t("Standard")}
+                  {variantOption.stockQuantity === 0 ? t(" — sold out") : ""}
+                </Button>
+              ))}
+            </div>
+          </fieldset>
+        )}
         {variant && (
           <div className="flex flex-col gap-2">
             <Badge
@@ -176,15 +169,11 @@ function ProductDetails({
                   })
                 : t("Out of stock")}
             </Badge>
-            <p className="text-xs text-muted-foreground">
-              {t("SKU:")}
-              {variant.sku}
-              {inBag > 0
-                ? t(" / {inBag} already in your bag", {
-                    inBag: t(String(inBag)),
-                  })
-                : ""}
-            </p>
+            {inBag > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {t("{inBag} in your bag", { inBag: t(String(inBag)) })}
+              </p>
+            )}
           </div>
         )}
         <div className="flex w-full flex-wrap items-center gap-3 border-y py-6">
@@ -206,16 +195,6 @@ function ProductDetails({
             {remaining === 0 ? t("Unavailable") : t("Add to bag")}
           </Button>
         </div>
-        <div className="flex items-center gap-2 border-t pt-5 text-sm text-muted-foreground">
-          <Banknote className="size-4 shrink-0" aria-hidden="true" />
-          {t("Cash on delivery. No card details needed.")}
-        </div>
-        <Button asChild variant="link">
-          <Link href="/cart">
-            {t("View your bag")}
-            <ShoppingBag aria-hidden="true" />
-          </Link>
-        </Button>
       </div>
     </div>
   );

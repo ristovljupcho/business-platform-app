@@ -1,6 +1,7 @@
 "use client";
 import { useI18n } from "@/lib/i18n/provider";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { PackageOpen, Minus, Plus } from "lucide-react";
@@ -15,7 +16,6 @@ import {
 } from "@/components/ui/empty";
 import { Alert, AlertTitle, AlertDescription } from "@/components/reui/alert";
 import { Badge } from "@/components/reui/badge";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type {
@@ -56,8 +56,8 @@ export function EmptyState({
   onAction,
 }: {
   title: string;
-  description: string;
-  action?: string;
+  description?: string;
+  action?: string | null;
   href?: string;
   onAction?: () => void;
 }) {
@@ -69,19 +69,21 @@ export function EmptyState({
           <PackageOpen aria-hidden="true" />
         </EmptyMedia>
         <EmptyTitle>{t(title)}</EmptyTitle>
-        <EmptyDescription>{t(description)}</EmptyDescription>
+        {description && <EmptyDescription>{t(description)}</EmptyDescription>}
       </EmptyHeader>
-      <EmptyContent>
-        {onAction ? (
-          <Button type="button" onClick={onAction}>
-            {t(action)}
-          </Button>
-        ) : (
-          <Button asChild>
-            <Link href={href}>{t(action)}</Link>
-          </Button>
-        )}
-      </EmptyContent>
+      {action && (
+        <EmptyContent>
+          {onAction ? (
+            <Button type="button" onClick={onAction}>
+              {t(action)}
+            </Button>
+          ) : (
+            <Button asChild>
+              <Link href={href}>{t(action)}</Link>
+            </Button>
+          )}
+        </EmptyContent>
+      )}
     </Empty>
   );
 }
@@ -91,43 +93,66 @@ export function ProductPhoto({
   images,
   variantId,
   className,
-  priority = false,
+  detail = false,
+  sizes,
 }: {
   product: ProductResponse;
   images: ProductImageResponse[];
   variantId?: number;
   className?: string;
-  priority?: boolean;
+  detail?: boolean;
+  sizes?: string;
 }) {
   const { t } = useI18n();
 
-  const photo = productPhoto(product, images, variantId);
+  const [failedSources, setFailedSources] = useState<string[]>([]);
+  const photo = productPhoto(
+    product,
+    failedSources.length
+      ? images.filter((image) => !failedSources.includes(image.url))
+      : images,
+    variantId,
+  );
+  const src = photo.src;
+  const visible = src !== null && !failedSources.includes(src);
   return (
-    <div className={cn("relative overflow-hidden bg-muted", className)}>
-      {photo.src ? (
-        <Image
-          src={photo.src}
-          alt={
-            photo.sample
-              ? t("Sample photography for {name}", { name: t(product.name) })
-              : t(photo.alt)
-          }
-          fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          className="object-cover"
-          priority={priority}
-          unoptimized={!photo.src.startsWith("/")}
-        />
-      ) : (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <PackageOpen
-            className="size-12 text-muted-foreground"
-            aria-hidden="true"
+    <>
+      <div className={cn("relative overflow-hidden bg-muted", className)}>
+        {visible ? (
+          <Image
+            key={src}
+            src={src}
+            alt={
+              photo.sample
+                ? t("Sample photography for {name}", { name: t(product.name) })
+                : t(photo.alt)
+            }
+            fill
+            sizes={
+              sizes ??
+              "(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 25vw"
+            }
+            className={detail ? "object-contain" : "object-cover"}
+            loading={detail ? "eager" : "lazy"}
+            unoptimized={!src.startsWith("/") || src.startsWith("//")}
+            onError={() => setFailedSources((failed) => [...failed, src])}
           />
-          <span className="sr-only">{t("No product image")}</span>
-        </div>
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <PackageOpen
+              className="size-12 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <span className="sr-only">{t("No product image")}</span>
+          </div>
+        )}
+      </div>
+      {detail && visible && photo.sample && (
+        <figcaption className="text-xs text-muted-foreground">
+          {t("AI-generated sample image")}
+        </figcaption>
       )}
-    </div>
+    </>
   );
 }
 
@@ -185,21 +210,16 @@ export function CatalogSkeleton() {
     <div
       role="status"
       aria-label={t("Loading collection")}
-      className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4"
+      className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
     >
       {[0, 1, 2, 3].map((id) => (
-        <Card key={id}>
-          <CardContent>
-            <div className="flex flex-col gap-3">
-              <Skeleton className="aspect-square w-full" />
-              <Skeleton className="h-4 w-1/3" />
-            </div>
-          </CardContent>
-          <CardHeader>
-            <Skeleton className="h-5 w-2/3" />
+        <div key={id} className="grid gap-3 rounded-lg border bg-card p-3">
+          <Skeleton className="aspect-square w-full" />
+          <div className="grid gap-1 px-1">
+            <Skeleton className="h-6 w-2/3" />
             <Skeleton className="h-5 w-1/3" />
-          </CardHeader>
-        </Card>
+          </div>
+        </div>
       ))}
     </div>
   );

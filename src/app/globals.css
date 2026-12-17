@@ -4,6 +4,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+  --default-transition-duration: 280ms;
+  --default-transition-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
 @theme inline {
   --color-campaign-accent: var(--campaign-accent);
   --color-background: var(--background);
@@ -166,7 +171,7 @@ button:focus-visible {
 
 /* Fieldwork: ivory, sand, olive, and clay. */
 :root {
-  --font-sans: Arial, Helvetica, sans-serif;
+  --font-sans: var(--font-josefin-sans), Arial, sans-serif;
   --campaign-accent: #c8c4a0;
   --radius: 0.35rem;
   --background: #faf8f2;
@@ -249,12 +254,9 @@ button:focus-visible {
   --sidebar-ring: var(--ring);
 }
 @layer base {
-  body {
-    font-size: 0.875rem;
-  }
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 7rem;
+    scroll-padding-top: 6rem;
   }
   button:focus-visible {
     outline-color: var(--ring);
@@ -275,43 +277,69 @@ button:focus-visible {
   }
   .nav-link {
     color: var(--muted-foreground);
-    transition: color 150ms;
+    transition: color var(--default-transition-duration)
+      var(--default-transition-timing-function);
   }
   .nav-link:hover,
+  .nav-link:focus-visible,
   .nav-link[aria-current] {
     color: var(--foreground);
   }
-  .section-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+  .site-nav-link {
+    position: relative;
   }
-  .campaign {
-    background: var(--invert);
-    color: var(--invert-foreground);
+  .site-nav-link::after {
+    position: absolute;
+    inset: auto 0 -0.25rem;
+    height: 1px;
+    background: currentColor;
+    content: "";
+    opacity: 0;
+    transform: scaleX(0.65);
+    transform-origin: left;
+    transition:
+      opacity var(--default-transition-duration),
+      transform var(--default-transition-duration)
+        var(--default-transition-timing-function);
+  }
+  .site-nav-link:hover::after,
+  .site-nav-link:focus-visible::after {
+    opacity: 1;
+    transform: scaleX(1);
   }
   .campaign-heading {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(3rem, 5.5vw, 5.25rem);
-    font-weight: 400;
-    line-height: 1.08;
-    letter-spacing: -0.045em;
-  }
-  .footer-wordmark {
-    font-size: clamp(2rem, 4vw, 3rem);
-    line-height: 1;
-    letter-spacing: -0.07em;
-    font-weight: 600;
+    font-size: clamp(2.5rem, 5.5vw, 5.25rem);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.05em;
   }
   .page-heading {
-    font-family: Georgia, "Times New Roman", serif;
     font-size: clamp(2rem, 4vw, 3.5rem);
-    font-weight: 400;
+    font-weight: 500;
     line-height: 1.1;
     letter-spacing: -0.04em;
   }
 }
+
+:is(
+  [data-slot="sheet-content"],
+  [data-slot="sheet-overlay"],
+  [data-slot="dialog-content"],
+  [data-slot="dialog-overlay"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="alert-dialog-overlay"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="select-content"],
+  [data-slot="popover-content"]
+) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--default-transition-timing-function);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @media (min-width: 768px) {
   .site-container {
     width: min(100% - 5rem, 80rem);
@@ -321,19 +349,10 @@ button:focus-visible {
   html {
     scroll-behavior: auto;
   }
-  [data-slot="sheet-content"],
-  [data-slot="dialog-content"],
-  [data-slot="alert-dialog-content"] {
-    animation-name: calm-layer !important;
-    transition-property: opacity !important;
-  }
-  @keyframes calm-layer {
-    from {
-      opacity: 0.95;
-    }
-    to {
-      opacity: 1;
-    }
+  .nav-link,
+  .site-nav-link::after,
+  [data-slot="select-trigger"] {
+    transition: none;
   }
 }
 
