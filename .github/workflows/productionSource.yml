@@ -1,16 +1,16 @@
 name: Production source policy
 
 on:
-  pull_request_target:
-    branches: [production]
-    types: [opened, reopened, synchronize, edited, ready_for_review]
+  workflow_run:
+    workflows: [Production pull request]
+    types: [completed]
 
 permissions:
   pull-requests: read
   statuses: write
 
 concurrency:
-  group: production-source-${{ github.event.pull_request.number }}
+  group: production-source-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: true
 
 jobs:
@@ -22,10 +22,26 @@ jobs:
       - name: Report the source policy on the test merge commit
         env:
           GH_TOKEN: ${{ github.token }}
-          PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_REPOSITORY_ID: ${{ github.event.workflow_run.head_repository.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           REPOSITORY_ID: ${{ github.repository_id }}
         run: |
-          pullRequestPath="repos/$GITHUB_REPOSITORY/pulls/$PULL_REQUEST_NUMBER"
+          if [[ "$RUN_EVENT" != pull_request || "$HEAD_BRANCH" != main || "$HEAD_REPOSITORY_ID" != "$REPOSITORY_ID" ]]; then
+            echo "::error::Only this repository's main branch can merge into production."
+            exit 1
+          fi
+
+          pullRequestNumber=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            -f state=open -f base=production -f "head=${GITHUB_REPOSITORY_OWNER}:main" \
+            --jq '.[0].number // empty')
+          if [[ -z "$pullRequestNumber" ]]; then
+            echo "No open main-to-production pull request."
+            exit 0
+          fi
+
+          pullRequestPath="repos/$GITHUB_REPOSITORY/pulls/$pullRequestNumber"
 
           for attempt in {1..10}; do
             pullRequest=$(gh api "$pullRequestPath")
@@ -43,22 +59,15 @@ jobs:
             exit 1
           fi
 
-          state=failure
-          description="Only this repository's main branch can merge into production."
-          if jq -e --arg repositoryId "$REPOSITORY_ID" '
-            .state == "open" and .base.ref == "production" and
-            .head.ref == "main" and (.head.repo.id | tostring) == $repositoryId
+          if ! jq -e --arg repositoryId "$REPOSITORY_ID" --arg headSha "$HEAD_SHA" '
+            .state == "open" and .base.ref == "production" and .head.ref == "main" and
+            (.head.repo.id | tostring) == $repositoryId and .head.sha == $headSha
           ' <<< "$pullRequest" > /dev/null; then
-            state=success
-            description="The source is this repository's main branch."
+            echo "::error::The production pull request no longer matches this run."
+            exit 1
           fi
 
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$mergeCommit" \
             -f context=production-source \
-            -f state="$state" \
-            -f description="$description" > /dev/null
-
-          if [[ "$state" != success ]]; then
-            echo "::error::$description"
-            exit 1
-          fi
+            -f state=success \
+            -f description="The source is this repository's main branch." > /dev/null
