@@ -173,6 +173,13 @@ API_ORIGIN=http://localhost:8080
 Restart `npm run dev` after environment changes. The same-origin rewrite forwards
 API requests to Spring. Requests that need an account carry a Clerk bearer token.
 
+In the frontend host's production environment, set `API_ORIGIN` to the hosted
+Spring API origin (for example, `https://api.example.com`) and keep
+`NEXT_PUBLIC_API_BASE_URL=/api` and `NEXT_PUBLIC_API_MOCKING=disabled`. Make
+`API_ORIGIN` available to both the build and the running app. Redeploy the
+frontend after changing it. Confirm that `/api/catalog` on both the API domain
+and the storefront domain returns the catalog JSON.
+
 ## Clerk setup
 
 1. In Clerk, enable email sign-up and verification. Configure the publishable
@@ -189,8 +196,8 @@ Test Clerk against the live Spring API with MSW disabled. Without Clerk keys the
 storefront can still serve guests. Signed-in purchases appear in `/account`,
 which also offers saved billing addresses.
 
-Production builds never start MSW. Set the live API URL at build time; `NEXT_PUBLIC_`
-variables are public and must never hold secrets. When removing mocks, delete
+Production builds never start MSW. `NEXT_PUBLIC_` variables are public and must
+never hold secrets. When removing mocks, delete
 `src/mocks`, the mock-startup branch in `providers.tsx`, and
 `public/mockServiceWorker.js`; remove MSW, its package configuration, and mock tests.
 Keep the typed client and generated DTOs/schemas. Decouple fixture generation from
