@@ -8,8 +8,18 @@ on:
 permissions: {}
 
 jobs:
-  notify:
+  verifyBranch:
+    name: production-pr-branch
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:
-      - run: echo "GitHub will verify the source of this production pull request."
+      - name: Verify the branch and repository
+        env:
+          SOURCE_BRANCH: ${{ github.event.pull_request.head.ref }}
+          SOURCE_REPOSITORY: ${{ github.event.pull_request.head.repo.id }}
+          TARGET_REPOSITORY: ${{ github.repository_id }}
+        run: |
+          if [[ "$SOURCE_BRANCH" != main || -z "$TARGET_REPOSITORY" || "$SOURCE_REPOSITORY" != "$TARGET_REPOSITORY" ]]; then
+            echo "::error::Only this repository's main branch can merge into production."
+            exit 1
+          fi

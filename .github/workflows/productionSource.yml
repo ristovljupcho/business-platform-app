@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Report the source policy on the test merge commit
+      - name: Report the source policy on the verified PR head
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_EVENT: ${{ github.event.workflow_run.event }}
@@ -43,21 +43,7 @@ jobs:
 
           pullRequestPath="repos/$GITHUB_REPOSITORY/pulls/$pullRequestNumber"
 
-          for attempt in {1..10}; do
-            pullRequest=$(gh api "$pullRequestPath")
-            mergeCommit=$(jq -r 'select(.mergeable == true) | .merge_commit_sha // empty' <<< "$pullRequest")
-
-            if [[ -n "$mergeCommit" ]]; then
-              break
-            fi
-
-            sleep 3
-          done
-
-          if [[ -z "$mergeCommit" ]]; then
-            echo "::error::GitHub has not created a test merge commit."
-            exit 1
-          fi
+          pullRequest=$(gh api "$pullRequestPath")
 
           if ! jq -e --arg repositoryId "$REPOSITORY_ID" --arg headSha "$HEAD_SHA" '
             .state == "open" and .base.ref == "production" and .head.ref == "main" and
@@ -69,7 +55,7 @@ jobs:
 
           gh api --method POST "repos/$GITHUB_REPOSITORY/check-runs" \
             -f name=production-source \
-            -f head_sha="$mergeCommit" \
+            -f head_sha="$HEAD_SHA" \
             -f status=completed \
             -f conclusion=success \
             -f 'output[title]=Production source verified' \
