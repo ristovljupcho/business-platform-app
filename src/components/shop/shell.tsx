@@ -153,14 +153,14 @@ function StorefrontShell({
                   variant="outline"
                   aria-label={t("Your bag")}
                 >
-                  <ShoppingBag aria-hidden="true" />
+                  <ShoppingBag data-icon="inline-start" aria-hidden="true" />
                   <span className="hidden sm:inline">{t("Bag")}</span>
                 </Button>
               </SheetTrigger>
               <SheetContent
                 side="right"
                 aria-describedby={undefined}
-                className="min-h-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg"
+                className="cart-sheet min-h-0 data-[side=right]:w-full data-[side=right]:sm:max-w-lg"
                 onClick={(event) => {
                   if (
                     event.target instanceof Element &&

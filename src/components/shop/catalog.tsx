@@ -201,8 +201,8 @@ export function Catalog() {
                   className="min-w-0"
                   trigger={
                     <Button type="button" variant="outline">
-                      <ListFilter aria-hidden="true" />
-                      {t("Filters")}
+                      <ListFilter data-icon="inline-start" aria-hidden="true" />
+                      <span>{t("Filters")}</span>
                     </Button>
                   }
                 />
@@ -230,8 +230,8 @@ export function Catalog() {
                     aria-pressed={!listView}
                     onClick={() => setView("grid")}
                   >
-                    <LayoutGrid aria-hidden="true" />
-                    {t("Grid")}
+                    <LayoutGrid data-icon="inline-start" aria-hidden="true" />
+                    <span>{t("Grid")}</span>
                   </Button>
                   <Button
                     type="button"
@@ -239,8 +239,8 @@ export function Catalog() {
                     aria-pressed={listView}
                     onClick={() => setView("list")}
                   >
-                    <List aria-hidden="true" />
-                    {t("List")}
+                    <List data-icon="inline-start" aria-hidden="true" />
+                    <span>{t("List")}</span>
                   </Button>
                 </ButtonGroup>
               </div>

@@ -210,8 +210,8 @@ export function Orders() {
           disabled={orders.isFetching}
           onClick={() => orders.refetch()}
         >
-          <RefreshCw aria-hidden="true" />
-          {t("Refresh")}
+          <RefreshCw data-icon="inline-start" aria-hidden="true" />
+          <span>{t("Refresh")}</span>
         </Button>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">

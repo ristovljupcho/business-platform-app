@@ -18,6 +18,7 @@ export const macedonian: Record<string, string> = {
   "Sign in to save this order to your account":
     "Најави се за да ја зачуваш нарачката во профилот",
   "My account": "Мој профил",
+  "Account navigation": "Навигација на профилот",
   "Order history": "Историја на нарачки",
   "No orders yet": "Сè уште нема нарачки",
   "Orders placed while signed in will appear here.":

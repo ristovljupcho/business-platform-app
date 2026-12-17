@@ -119,8 +119,8 @@ export function ProductsAdmin() {
           actions={(product) => (
             <Button asChild size="sm" variant="outline">
               <Link href={`/admin/products/${product.id}`}>
-                <Settings2 aria-hidden="true" />
-                {t("Options & images")}
+                <Settings2 data-icon="inline-start" aria-hidden="true" />
+                <span>{t("Options & images")}</span>
               </Link>
             </Button>
           )}

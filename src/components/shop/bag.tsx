@@ -81,8 +81,8 @@ export function BagSummary({ checkout = false }: { checkout?: boolean }) {
               <span>{t("Update your bag first")}</span>
             ) : (
               <Link href="/checkout">
-                {t("Continue to checkout")}
-                <ArrowRight aria-hidden="true" />
+                <span>{t("Continue to checkout")}</span>
+                <ArrowRight data-icon="inline-end" aria-hidden="true" />
               </Link>
             )}
           </Button>

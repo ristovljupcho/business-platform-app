@@ -285,6 +285,9 @@ button:focus-visible {
   .nav-link[aria-current] {
     color: var(--foreground);
   }
+  .group\/button:has(> svg[data-icon]) > span:not(.sr-only) {
+    text-box: trim-both cap alphabetic;
+  }
   .site-nav-link {
     position: relative;
   }
@@ -331,12 +334,24 @@ button:focus-visible {
   [data-slot="dropdown-menu-content"],
   [data-slot="select-content"],
   [data-slot="popover-content"]
-) {
+):not(:where(.cart-sheet)) {
   animation-duration: 320ms;
   animation-timing-function: var(--default-transition-timing-function);
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
+  }
+}
+
+.cart-sheet {
+  --tw-enter-translate-x: 100%;
+  --tw-exit-translate-x: 100%;
+
+  @media (prefers-reduced-motion: reduce) {
+    --tw-enter-translate-x: 0;
+    --tw-exit-translate-x: 0;
+    animation-duration: 100ms;
+    transition: none;
   }
 }
 

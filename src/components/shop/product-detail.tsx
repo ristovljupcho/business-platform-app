@@ -191,8 +191,8 @@ function ProductDetails({
             disabled={!variant || remaining < quantity}
             onClick={add}
           >
-            <ShoppingBag aria-hidden="true" />
-            {remaining === 0 ? t("Unavailable") : t("Add to bag")}
+            <ShoppingBag data-icon="inline-start" aria-hidden="true" />
+            <span>{remaining === 0 ? t("Unavailable") : t("Add to bag")}</span>
           </Button>
         </div>
       </div>

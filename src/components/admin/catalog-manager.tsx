@@ -222,12 +222,12 @@ export function CatalogManager<R extends Versioned, C, U>(
             disabled={records.isFetching}
             onClick={() => records.refetch()}
           >
-            <RefreshCw aria-hidden="true" />
-            {t("Refresh")}
+            <RefreshCw data-icon="inline-start" aria-hidden="true" />
+            <span>{t("Refresh")}</span>
           </Button>
           <Button type="button" size="sm" onClick={() => setEditing("new")}>
-            <Plus aria-hidden="true" />
-            {t("Add {entity}", { entity: t(singular) })}
+            <Plus data-icon="inline-start" aria-hidden="true" />
+            <span>{t("Add {entity}", { entity: t(singular) })}</span>
           </Button>
         </div>
       </div>

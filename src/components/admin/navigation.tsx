@@ -70,7 +70,7 @@ export function AdminNavigation() {
                   title={collapsed ? t(label) : undefined}
                   aria-current={active ? "page" : undefined}
                 >
-                  <Icon aria-hidden="true" />
+                  <Icon data-icon="inline-start" aria-hidden="true" />
                   <span
                     aria-hidden="true"
                     className={`whitespace-nowrap transition-opacity duration-150 motion-reduce:duration-100 ${collapsed ? "lg:opacity-0" : "opacity-100"}`}
